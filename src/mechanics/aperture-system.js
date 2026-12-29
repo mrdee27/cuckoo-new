@@ -14,6 +14,13 @@ export class ApertureSystem {
     this.focus = 0.55;
     this.focusSpeed = 1.65;
 
+    // Target focus sweet-spot & fading available light
+    this.idealFocus = 0.4;
+    this.lightLevel = 1.0; // 1 = full lamplight, 0 = light faded
+    this.lightFadeRate = 0.055; // gentle fade during alignment
+    this.targetAlignment = 0; // 0..1 proximity to nearest aperture node
+    this.focusPrecision = 1; // 0..1 how close focus is to idealFocus
+
     // Shutter snap animation on capture
     this.snapAmount = 0; // 0 = normal, 1 = snapped shut
     this.flashTimer = 0;
@@ -64,10 +71,9 @@ export class ApertureSystem {
       }
     }
 
-    // Sweet-spot focus sits around 0.25–0.58 (tighter aperture = sharper silhouette)
-    const focusIdeal = 0.4;
-    const focusDelta = Math.abs(this.focus - focusIdeal);
-    const sharpness = clamp(1 - focusDelta * 1.15, 0.25, 1);
+    // Sweet-spot focus sits around idealFocus (tighter aperture = sharper silhouette)
+    const focusDelta = Math.abs(this.focus - this.idealFocus);
+    const sharpness = clamp(1 - focusDelta * 1.6, 0.2, 1);
 
     // Wider iris forgives slightly more timing error; tighter iris boosts perfect window
     const timingBonus = (0.6 - this.focus) * 0.04;
@@ -75,8 +81,13 @@ export class ApertureSystem {
     const goodWindow = level.apertureHalfWidth + (this.focus - 0.5) * 0.05;
 
     let hit = "miss";
-    if (bestDiff <= perfectWindow) hit = "perfect";
-    else if (bestDiff <= goodWindow) hit = "good";
+    if (this.lightLevel <= 0.05) {
+      hit = "miss";
+    } else if (bestDiff <= perfectWindow && sharpness >= 0.72) {
+      hit = "perfect";
+    } else if (bestDiff <= goodWindow) {
+      hit = "good";
+    }
 
     // Trigger mechanical shutter snap & visual feedback
     this.snapAmount = 1;
@@ -84,8 +95,11 @@ export class ApertureSystem {
     this.flashColor = hit === "perfect" ? "#fff2c6" : hit === "good" ? "#9bd0ea" : "#d96a58";
 
     if (hit !== "miss") {
-      this.silhouetteTimer = 0.9;
-      this.silhouetteSharpness = hit === "perfect" ? Math.max(0.85, sharpness) : sharpness * 0.78;
+      this.silhouetteTimer = 0.95;
+      this.silhouetteSharpness = hit === "perfect" ? Math.max(0.88, sharpness) : sharpness * 0.78;
+      this.lightLevel = clamp(this.lightLevel + (hit === "perfect" ? 0.45 : 0.28), 0, 1);
+      // Shift target ideal focus slightly for the next silhouette
+      this.idealFocus = clamp(0.24 + Math.random() * 0.44, 0.22, 0.72);
       this.spawnSparks(bestNode.angle, hit === "perfect" ? 18 : 10, this.flashColor);
     } else {
       this.spawnSparks(pendulumAngle, 6, "#a84238");
@@ -124,12 +138,17 @@ export class ApertureSystem {
     this.flashTimer = Math.max(0, this.flashTimer - dt);
     this.silhouetteTimer = Math.max(0, this.silhouetteTimer - dt);
 
+    // Update focus precision & gradual fading light
+    this.focusPrecision = clamp(1 - Math.abs(this.focus - this.idealFocus) * 1.6, 0, 1);
+    this.lightLevel = clamp(this.lightLevel - dt * this.lightFadeRate, 0.08, 1);
+
     // Subtle node glow when pendulum approaches either node
     const [nodeA, nodeB] = this.getNodes(level);
     const proxA = clamp(1 - Math.abs(pendulumAngle - nodeA.angle) / (level.apertureHalfWidth * 2.2), 0, 1);
     const proxB = clamp(1 - Math.abs(pendulumAngle - nodeB.angle) / (level.apertureHalfWidth * 2.2), 0, 1);
     this.nodeAGlow += (proxA - this.nodeAGlow) * Math.min(1, dt * 12);
     this.nodeBGlow += (proxB - this.nodeBGlow) * Math.min(1, dt * 12);
+    this.targetAlignment = Math.max(this.nodeAGlow, this.nodeBGlow);
 
     // Update radial sparks
     for (let i = this.sparks.length - 1; i >= 0; i -= 1) {
@@ -296,12 +315,41 @@ export class ApertureSystem {
     ctx.arc(0, 0, outerR - 4, 0, Math.PI * 2);
     ctx.stroke();
 
+    // Available light arc around the outside of the iris housing
+    const lightStart = -Math.PI * 0.5;
+    const lightEnd = lightStart + Math.PI * 2 * this.lightLevel;
+    ctx.strokeStyle = this.lightLevel > 0.35 ? "rgba(242, 213, 148, 0.72)" : "rgba(217, 106, 88, 0.85)";
+    ctx.lineWidth = 3.5;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.arc(0, 0, outerR + 7, lightStart, lightEnd);
+    ctx.stroke();
+
     // Small focus readout badge underneath the iris housing
     const pct = Math.round((1 - this.focus) * 100);
-    ctx.fillStyle = "rgba(242, 213, 148, 0.8)";
-    ctx.font = "600 11px Segoe UI, sans-serif";
+    const idealPct = Math.round((1 - this.idealFocus) * 100);
+    const sharpLabel = this.focusPrecision >= 0.75 ? "SHARP" : this.focusPrecision >= 0.45 ? "SOFT" : "BLUR";
+    const sharpColor = this.focusPrecision >= 0.75 ? "#f7e7be" : this.focusPrecision >= 0.45 ? "#9bd0ea" : "#d98a6c";
+
+    ctx.fillStyle = sharpColor;
+    ctx.font = "700 11px Segoe UI, sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText(`IRIS ${pct}%  [Q/Z · Wheel]`, 0, outerR + 18);
+    ctx.fillText(`${sharpLabel} · IRIS ${pct}% (TARGET ${idealPct}%)`, 0, outerR + 22);
+
+    // Mini focus alignment bar with ideal target tick
+    const barW = 112;
+    const barY = outerR + 30;
+    ctx.fillStyle = "rgba(18, 12, 8, 0.78)";
+    ctx.fillRect(-barW / 2, barY, barW, 5);
+    // Ideal target zone
+    const targetX = -barW / 2 + (1 - this.idealFocus) * barW;
+    ctx.fillStyle = "rgba(242, 213, 148, 0.55)";
+    ctx.fillRect(targetX - 10, barY - 1, 20, 7);
+    // Current focus marker
+    const currX = -barW / 2 + (1 - this.focus) * barW;
+    ctx.fillStyle = sharpColor;
+    ctx.fillRect(currX - 2, barY - 3, 4, 11);
+
     ctx.restore();
   }
 
