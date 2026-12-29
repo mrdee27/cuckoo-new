@@ -1,6 +1,7 @@
 import { clamp } from "../utils/helpers.js";
 import { AtticEnvironment } from "./attic-env.js";
 import { PlayerCharacter } from "./player.js";
+import { ApertureSystem } from "./aperture-system.js";
 
 export class GameEngine {
   constructor(canvas, state, audio) {
@@ -16,6 +17,25 @@ export class GameEngine {
     this.pulse = 0;
     this.attic = new AtticEnvironment(canvas.width, canvas.height);
     this.player = new PlayerCharacter(canvas.width, canvas.height);
+    this.aperture = new ApertureSystem(canvas.width / 2, 92, 335);
+    this.focusInput = 0;
+
+    canvas.addEventListener("wheel", (event) => {
+      if (this.state.screen !== "playing") return;
+      event.preventDefault();
+      this.aperture.adjustFocus(event.deltaY > 0 ? 0.08 : -0.08);
+    }, { passive: false });
+
+    window.addEventListener("keydown", (event) => {
+      if (event.code === "KeyQ" || event.code === "KeyZ") this.focusInput = -1;
+      else if (event.code === "KeyX" || event.code === "KeyC") this.focusInput = 1;
+    });
+
+    window.addEventListener("keyup", (event) => {
+      if (event.code === "KeyQ" || event.code === "KeyZ" || event.code === "KeyX" || event.code === "KeyC") {
+        this.focusInput = 0;
+      }
+    });
 
     canvas.addEventListener("pointermove", (event) => {
       const rect = canvas.getBoundingClientRect();
@@ -53,18 +73,11 @@ export class GameEngine {
     if (this.state.screen !== "playing") return;
 
     const angle = this.getPendulumAngle();
-    const diff = Math.abs(angle - this.state.level.apertureCenter);
     this.pulse = 1;
     this.player.triggerCapture();
 
-    let result;
-    if (diff <= this.state.level.perfectHalfWidth) {
-      result = this.state.recordHit("perfect");
-    } else if (diff <= this.state.level.apertureHalfWidth) {
-      result = this.state.recordHit("good");
-    } else {
-      result = this.state.recordHit("miss");
-    }
+    const { hit } = this.aperture.evaluateCapture(angle, this.state.level);
+    const result = this.state.recordHit(hit);
 
     if (result === "complete") {
       this.audio.playComplete();
@@ -90,6 +103,7 @@ export class GameEngine {
     }
     this.attic.update(dt, this.getPendulumAngle());
     this.player.update(dt, this.state.screen === "playing");
+    this.aperture.update(dt, this.getPendulumAngle(), this.state.level, this.state.screen === "playing" ? this.focusInput : 0);
   }
 
   drawGear(x, y, outerR, teeth, angle, color) {
@@ -178,31 +192,8 @@ export class GameEngine {
       ctx.stroke();
     }
 
-    // Aperture outer window (antique gold / copper)
-    const apStart = Math.PI * 0.5 + level.apertureCenter - level.apertureHalfWidth;
-    const apEnd = Math.PI * 0.5 + level.apertureCenter + level.apertureHalfWidth;
-    ctx.strokeStyle = level.accentColor;
-    ctx.lineWidth = 20;
-    ctx.lineCap = "round";
-    ctx.beginPath();
-    ctx.arc(pivotX, pivotY, radius, apStart, apEnd);
-    ctx.stroke();
-
-    // Subtle blue highlight rim inside the aperture
-    ctx.strokeStyle = level.highlightColor || "#6fa3bf";
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.arc(pivotX, pivotY, radius - 14, apStart, apEnd);
-    ctx.stroke();
-
-    // Perfect sweet spot (warm bright gold)
-    const pStart = Math.PI * 0.5 + level.apertureCenter - level.perfectHalfWidth;
-    const pEnd = Math.PI * 0.5 + level.apertureCenter + level.perfectHalfWidth;
-    ctx.strokeStyle = "#f7e7be";
-    ctx.lineWidth = 8;
-    ctx.beginPath();
-    ctx.arc(pivotX, pivotY, radius, pStart, pEnd);
-    ctx.stroke();
+    // Dual interacting aperture nodes & central mechanical iris shutter blades
+    this.aperture.render(ctx, level);
 
     // Pendulum arm (bronze & copper shaft)
     const angle = this.getPendulumAngle();
