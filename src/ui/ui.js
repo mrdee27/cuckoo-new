@@ -51,6 +51,18 @@ export class UIController {
     this.btnNextLevel = document.getElementById("btn-next-level");
     this.btnSettingSound = document.getElementById("btn-setting-sound");
     this.btnSettingMotion = document.getElementById("btn-setting-motion");
+    this.inputSettingVolume = document.getElementById("input-setting-volume");
+    if (this.inputSettingVolume) {
+      const savedVol = localStorage.getItem("g1440_volume");
+      const vol = savedVol !== null ? Number(savedVol) : 80;
+      this.inputSettingVolume.value = String(vol);
+      this.audio.setVolume(vol / 100);
+      this.inputSettingVolume.addEventListener("input", () => {
+        const next = Number(this.inputSettingVolume.value);
+        this.audio.setVolume(next / 100);
+        localStorage.setItem("g1440_volume", String(next));
+      });
+    }
     this.muteButtons = [
       document.getElementById("btn-mute-title"),
       document.getElementById("btn-mute-hud"),
@@ -129,10 +141,13 @@ export class UIController {
       });
     }
 
-    // Escape closes open menu panel on the title screen.
+    // Escape closes open menu panel on the title screen; R quick-restarts gameplay.
     window.addEventListener("keydown", (event) => {
       if (event.code === "Escape" && this.state.screen === "title") {
         this.closePanels();
+      } else if (event.code === "KeyR" && (this.state.screen === "playing" || this.state.screen === "paused")) {
+        this.engine.reset();
+        this.state.startLevel(this.state.level.id);
       }
     });
 
