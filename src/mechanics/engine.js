@@ -17,6 +17,8 @@ export class GameEngine {
     this.prevAngle = 0;
     this.gearAngle = 0;
     this.pulse = 0;
+    this.shakeTimer = 0;
+    this.shakeIntensity = 0;
     this.captureCooldown = 0;
     this.inNodeWindow = false;
     this.tickParity = false;
@@ -91,6 +93,8 @@ export class GameEngine {
     const { hit } = this.aperture.evaluateCapture(angle, this.state.level);
     this.pressure.applyCaptureResult(hit);
     this.audio.playShutter();
+    this.shakeTimer = hit === "miss" ? 0.24 : 0.1;
+    this.shakeIntensity = hit === "miss" ? 6 : 2.5;
     const result = this.state.recordHit(hit);
 
     if (result === "complete") {
@@ -133,6 +137,7 @@ export class GameEngine {
       this.gearAngle += dt * 0.05;
     }
     this.captureCooldown = Math.max(0, this.captureCooldown - dt);
+    this.shakeTimer = Math.max(0, this.shakeTimer - dt);
     this.pulse = Math.max(0, this.pulse - dt * 3.5);
     if (this.state.feedbackTimer > 0) {
       this.state.feedbackTimer = Math.max(0, this.state.feedbackTimer - dt);
@@ -182,6 +187,13 @@ export class GameEngine {
     const w = canvas.width;
     const h = canvas.height;
     const level = this.state.level;
+
+    ctx.save();
+    if (this.shakeTimer > 0) {
+      const sx = (Math.random() - 0.5) * this.shakeIntensity * 2;
+      const sy = (Math.random() - 0.5) * this.shakeIntensity * 2;
+      ctx.translate(sx, sy);
+    }
 
     // Dark walnut attic backdrop
     const bg = ctx.createLinearGradient(0, 0, 0, h);
@@ -310,5 +322,6 @@ export class GameEngine {
 
     // Central brass pressure gauge (NORMAL / WARNING / CRITICAL)
     this.pressure.renderGauge(ctx);
+    ctx.restore();
   }
 }
