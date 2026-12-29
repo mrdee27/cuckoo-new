@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>G1440: Cuckoo Aperture</title>
+  <link rel="stylesheet" href="styles/design-system.css" />
+  <link rel="stylesheet" href="styles/screens.css" />
+</head>
+<body>
+  <main id="app" class="app-shell">
+    <!-- Title Screen -->
+    <section id="screen-title" class="screen screen--active" aria-label="Title screen">
+      <div class="card card--hero">
+        <p class="eyebrow">CLOCKWORK PRECISION</p>
+        <h1 class="title">G1440: Cuckoo Aperture</h1>
+        <p class="subtitle">Align the swinging pendulum with the aperture window and chime every mark.</p>
+        <div class="level-select" id="level-select"></div>
+        <div class="actions">
+          <button id="btn-start" class="btn btn--primary" type="button">Start Game</button>
+          <button id="btn-mute-title" class="btn btn--ghost" type="button">Sound: On</button>
+        </div>
+        <p class="meta">High Score: <strong id="title-high-score">0</strong></p>
+      </div>
+    </section>
+
+    <!-- Gameplay Screen -->
+    <section id="screen-playing" class="screen" aria-label="Gameplay screen">
+      <header class="hud">
+        <div class="hud__group">
+          <span class="hud__label">Level</span>
+          <strong id="hud-level" class="hud__value">1</strong>
+        </div>
+        <div class="hud__group">
+          <span class="hud__label">Score</span>
+          <strong id="hud-score" class="hud__value">0</strong>
+        </div>
+        <div class="hud__group">
+          <span class="hud__label">Chimes</span>
+          <strong id="hud-chimes" class="hud__value">0/8</strong>
+        </div>
+        <div class="hud__group">
+          <span class="hud__label">Combo</span>
+          <strong id="hud-combo" class="hud__value">1.0x</strong>
+        </div>
+        <div class="hud__group">
+          <span class="hud__label">Integrity</span>
+          <strong id="hud-integrity" class="hud__value">3</strong>
+        </div>
+        <div class="hud__actions">
+          <button id="btn-mute-hud" class="btn btn--small btn--ghost" type="button">Sound: On</button>
+          <button id="btn-pause" class="btn btn--small btn--ghost" type="button">Pause</button>
+        </div>
+      </header>
+      <div class="canvas-wrap">
+        <canvas id="game-canvas" width="960" height="540"></canvas>
+      </div>
+      <p class="hint">Press <strong>Space</strong> / <strong>Enter</strong> or <strong>Click</strong> when the pendulum enters the golden aperture.</p>
+    </section>
+
+    <!-- Pause Overlay -->
+    <section id="screen-paused" class="screen screen--overlay" aria-label="Paused">
+      <div class="card">
+        <h2 class="heading">Paused</h2>
+        <div class="actions">
+          <button id="btn-resume" class="btn btn--primary" type="button">Resume</button>
+          <button id="btn-restart-pause" class="btn btn--ghost" type="button">Restart</button>
+          <button id="btn-quit-pause" class="btn btn--ghost" type="button">Title</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Level Complete Overlay -->
+    <section id="screen-level-complete" class="screen screen--overlay" aria-label="Level Complete">
+      <div class="card">
+        <p class="eyebrow">CHIME SEQUENCE COMPLETE</p>
+        <h2 id="complete-heading" class="heading">Level Cleared</h2>
+        <p class="meta">Score: <strong id="complete-score">0</strong> · High Score: <strong id="complete-high-score">0</strong></p>
+        <div class="actions">
+          <button id="btn-next-level" class="btn btn--primary" type="button">Next Level</button>
+          <button id="btn-title-complete" class="btn btn--ghost" type="button">Title</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Game Over Overlay -->
+    <section id="screen-game-over" class="screen screen--overlay" aria-label="Game Over">
+      <div class="card">
+        <p class="eyebrow">ESCAPEMENT JAMMED</p>
+        <h2 class="heading">Game Over</h2>
+        <p class="meta">Score: <strong id="gameover-score">0</strong> · High Score: <strong id="gameover-high-score">0</strong></p>
+        <div class="actions">
+          <button id="btn-retry" class="btn btn--primary" type="button">Retry</button>
+          <button id="btn-title-gameover" class="btn btn--ghost" type="button">Title</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

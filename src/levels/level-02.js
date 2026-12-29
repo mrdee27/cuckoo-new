@@ -1,0 +1,15 @@
+export const LEVEL_02 = {
+  id: 2,
+  name: "Midnight Escapement",
+  description: "Faster escapement swing and a tighter aperture window.",
+  targetChimes: 12,
+  integrity: 3,
+  swingSpeed: 2.35,
+  swingAmplitude: 1.15,
+  apertureCenter: 0.06,
+  apertureHalfWidth: 0.16,
+  perfectHalfWidth: 0.06,
+  accentColor: "#4fa89b",
+  backdropTop: "#152126",
+  backdropBottom: "#0c1114",
+};

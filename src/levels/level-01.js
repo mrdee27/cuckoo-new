@@ -1,0 +1,15 @@
+export const LEVEL_01 = {
+  id: 1,
+  name: "Brass Dawn",
+  description: "Steady pendulum rhythm with a generous golden aperture.",
+  targetChimes: 8,
+  integrity: 3,
+  swingSpeed: 1.75,
+  swingAmplitude: 1.05,
+  apertureCenter: 0,
+  apertureHalfWidth: 0.22,
+  perfectHalfWidth: 0.08,
+  accentColor: "#e6b85c",
+  backdropTop: "#241d17",
+  backdropBottom: "#120e0b",
+};
