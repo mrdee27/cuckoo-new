@@ -1,17 +1,28 @@
 :root {
-  --bg-deep: #14110f;
-  --bg-panel: #1f1a16;
-  --bg-elevated: #2a221c;
-  --border-brass: #8c6a3e;
-  --accent-gold: #e6b85c;
-  --accent-amber: #c97f34;
-  --accent-teal: #4fa89b;
-  --accent-crimson: #c75146;
-  --text-primary: #f6efe4;
-  --text-muted: #b8aa97;
+  /* Core Palette: Dark Walnut, Antique Gold, Copper, Bronze, Warm Amber, Subtle Blue */
+  --bg-walnut-deep: #140d09;
+  --bg-walnut: #1e140e;
+  --bg-walnut-elevated: #2b1d14;
+  --border-bronze: #7b5836;
+  --border-copper: #a8643c;
+
+  --accent-gold: #d9b061;
+  --accent-gold-bright: #f2d594;
+  --accent-amber: #cf8a36;
+  --accent-copper: #b86b43;
+  --accent-bronze: #8c6239;
+  --accent-blue: #6fa3bf;
+  --accent-blue-soft: rgba(111, 163, 191, 0.22);
+  --accent-crimson: #a84238;
+
+  --text-primary: #f3eadc;
+  --text-muted: #b5a086;
+
+  --shadow-deep: 0 24px 60px rgba(0, 0, 0, 0.68);
+  --glow-lamp: radial-gradient(circle at 50% -10%, rgba(217, 176, 97, 0.2), rgba(207, 138, 54, 0.06) 42%, transparent 72%);
 
   --font-sans: "Segoe UI", system-ui, -apple-system, sans-serif;
-  --font-display: Georgia, "Times New Roman", serif;
+  --font-display: Georgia, "Palatino Linotype", "Book Antiqua", serif;
 
   --space-1: 0.25rem;
   --space-2: 0.5rem;
@@ -35,8 +46,17 @@ html,
 body {
   margin: 0;
   padding: 0;
-  background: radial-gradient(circle at top, #241d17 0%, var(--bg-deep) 65%);
+  min-height: 100vh;
   color: var(--text-primary);
   font-family: var(--font-sans);
-  min-height: 100vh;
+  background:
+    var(--glow-lamp),
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 215, 160, 0.015) 0px,
+      rgba(255, 215, 160, 0.015) 2px,
+      transparent 2px,
+      transparent 14px
+    ),
+    radial-gradient(circle at 50% 0%, #2a1c13 0%, var(--bg-walnut) 45%, var(--bg-walnut-deep) 100%);
 }
