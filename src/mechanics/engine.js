@@ -1,5 +1,6 @@
 import { clamp } from "../utils/helpers.js";
 import { AtticEnvironment } from "./attic-env.js";
+import { PlayerCharacter } from "./player.js";
 
 export class GameEngine {
   constructor(canvas, state, audio) {
@@ -14,6 +15,7 @@ export class GameEngine {
     this.gearAngle = 0;
     this.pulse = 0;
     this.attic = new AtticEnvironment(canvas.width, canvas.height);
+    this.player = new PlayerCharacter(canvas.width, canvas.height);
 
     canvas.addEventListener("pointermove", (event) => {
       const rect = canvas.getBoundingClientRect();
@@ -53,6 +55,7 @@ export class GameEngine {
     const angle = this.getPendulumAngle();
     const diff = Math.abs(angle - this.state.level.apertureCenter);
     this.pulse = 1;
+    this.player.triggerCapture();
 
     let result;
     if (diff <= this.state.level.perfectHalfWidth) {
@@ -86,6 +89,7 @@ export class GameEngine {
       this.state.feedbackTimer = Math.max(0, this.state.feedbackTimer - dt);
     }
     this.attic.update(dt, this.getPendulumAngle());
+    this.player.update(dt, this.state.screen === "playing");
   }
 
   drawGear(x, y, outerR, teeth, angle, color) {
@@ -262,6 +266,9 @@ export class GameEngine {
     }
 
     ctx.restore();
+
+    // Animated clockmaker's apprentice player character grounded on the attic floor
+    this.player.render(ctx);
 
     // Foreground dust particles & atmospheric vignette
     this.attic.renderFront(ctx, w, h);
