@@ -73,6 +73,23 @@ export class GameEngine {
     }
   }
 
+  reset() {
+    this.phase = 0;
+    this.prevAngle = 0;
+    this.pulse = 0;
+    this.shakeTimer = 0;
+    this.captureCooldown = 0;
+    this.inNodeWindow = false;
+    this.pressure.reset();
+    this.aperture.lightLevel = 1.0;
+    this.aperture.targetFocus = 0.55;
+    this.aperture.focus = 0.55;
+    this.player.x = this.canvas.width * 0.24;
+    this.player.y = this.player.floorY;
+    this.player.vx = 0;
+    this.player.vy = 0;
+  }
+
   getPendulumAngle() {
     // Realistic gravity-weighted harmonic shaping (slightly slower near turning points)
     const amp = this.state.level.swingAmplitude;

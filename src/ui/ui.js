@@ -77,6 +77,7 @@ export class UIController {
   bindEvents() {
     document.getElementById("btn-start").addEventListener("click", () => {
       this.closePanels();
+      this.engine.reset();
       this.state.startLevel(this.state.selectedLevelId);
     });
 
@@ -160,6 +161,7 @@ export class UIController {
     });
 
     document.getElementById("btn-restart-pause").addEventListener("click", () => {
+      this.engine.reset();
       this.state.startLevel(this.state.level.id);
     });
 
@@ -170,6 +172,7 @@ export class UIController {
 
     document.getElementById("btn-next-level").addEventListener("click", () => {
       const next = getNextLevel(this.state.level.id);
+      this.engine.reset();
       if (next) this.state.startLevel(next.id);
       else this.state.setScreen("title");
     });
@@ -180,6 +183,7 @@ export class UIController {
     });
 
     document.getElementById("btn-retry").addEventListener("click", () => {
+      this.engine.reset();
       this.state.startLevel(this.state.level.id);
     });
 
