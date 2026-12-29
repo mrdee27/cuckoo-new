@@ -2,6 +2,7 @@ import { clamp } from "../utils/helpers.js";
 import { AtticEnvironment } from "./attic-env.js";
 import { PlayerCharacter } from "./player.js";
 import { ApertureSystem } from "./aperture-system.js";
+import { PressureSystem } from "./pressure-system.js";
 
 export class GameEngine {
   constructor(canvas, state, audio) {
@@ -22,6 +23,7 @@ export class GameEngine {
     this.attic = new AtticEnvironment(canvas.width, canvas.height);
     this.player = new PlayerCharacter(canvas.width, canvas.height);
     this.aperture = new ApertureSystem(canvas.width / 2, 92, 335);
+    this.pressure = new PressureSystem(canvas.width, canvas.height);
     this.focusInput = 0;
 
     canvas.addEventListener("wheel", (event) => {
@@ -87,6 +89,7 @@ export class GameEngine {
     this.player.triggerCapture();
 
     const { hit } = this.aperture.evaluateCapture(angle, this.state.level);
+    this.pressure.applyCaptureResult(hit);
     const result = this.state.recordHit(hit);
 
     if (result === "complete") {
@@ -134,6 +137,11 @@ export class GameEngine {
     this.attic.update(dt, this.getPendulumAngle());
     this.player.update(dt, this.state.screen === "playing", Boolean(this.state.level.movingPlatforms));
     this.aperture.update(dt, this.getPendulumAngle(), this.state.level, this.state.screen === "playing" ? this.focusInput : 0);
+    const overpressure = this.pressure.update(dt, this.state.screen === "playing", this.state.level, this.player);
+    if (overpressure && this.state.screen === "playing") {
+      this.audio.playMiss();
+      this.state.setScreen("game_over");
+    }
   }
 
   drawGear(x, y, outerR, teeth, angle, color) {
@@ -288,10 +296,16 @@ export class GameEngine {
 
     ctx.restore();
 
+    // Active unsynchronized cuckoo weights (Level 2+)
+    this.pressure.renderWeights(ctx, level);
+
     // Animated clockmaker's apprentice player character grounded on the attic floor
     this.player.render(ctx);
 
     // Foreground dust particles & atmospheric vignette
     this.attic.renderFront(ctx, w, h);
+
+    // Central brass pressure gauge (NORMAL / WARNING / CRITICAL)
+    this.pressure.renderGauge(ctx);
   }
 }
