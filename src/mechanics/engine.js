@@ -80,6 +80,7 @@ export class GameEngine {
     this.shakeTimer = 0;
     this.captureCooldown = 0;
     this.inNodeWindow = false;
+    this.focusInput = 0;
     this.pressure.reset();
     this.aperture.lightLevel = 1.0;
     this.aperture.targetFocus = 0.55;
