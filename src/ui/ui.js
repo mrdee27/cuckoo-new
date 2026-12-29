@@ -1,4 +1,7 @@
 import { LEVELS, getNextLevel } from "../levels/levels.js";
+import { MenuBackground } from "./menu-bg.js";
+
+const MOTION_STORAGE_KEY = "g1440_reduced_motion";
 
 export class UIController {
   constructor(state, engine, audio) {
@@ -6,12 +9,24 @@ export class UIController {
     this.engine = engine;
     this.audio = audio;
 
+    this.menuBgCanvas = document.getElementById("menu-bg-canvas");
+    this.menuBg = this.menuBgCanvas ? new MenuBackground(this.menuBgCanvas) : null;
+    this.reducedMotion = localStorage.getItem(MOTION_STORAGE_KEY) === "1";
+    if (this.menuBg) this.menuBg.setReducedMotion(this.reducedMotion);
+
     this.screens = {
       title: document.getElementById("screen-title"),
       playing: document.getElementById("screen-playing"),
       paused: document.getElementById("screen-paused"),
       level_complete: document.getElementById("screen-level-complete"),
       game_over: document.getElementById("screen-game-over"),
+    };
+
+    this.panels = {
+      levels: document.getElementById("panel-levels"),
+      howto: document.getElementById("panel-howto"),
+      settings: document.getElementById("panel-settings"),
+      exit: document.getElementById("panel-exit"),
     };
 
     this.levelSelect = document.getElementById("level-select");
@@ -27,6 +42,8 @@ export class UIController {
     this.gameoverScore = document.getElementById("gameover-score");
     this.gameoverHighScore = document.getElementById("gameover-high-score");
     this.btnNextLevel = document.getElementById("btn-next-level");
+    this.btnSettingSound = document.getElementById("btn-setting-sound");
+    this.btnSettingMotion = document.getElementById("btn-setting-motion");
     this.muteButtons = [
       document.getElementById("btn-mute-title"),
       document.getElementById("btn-mute-hud"),
@@ -37,10 +54,95 @@ export class UIController {
     this.render();
   }
 
+  openPanel(name) {
+    for (const [key, el] of Object.entries(this.panels)) {
+      if (!el) continue;
+      el.hidden = key !== name;
+    }
+  }
+
+  closePanels() {
+    for (const el of Object.values(this.panels)) {
+      if (el) el.hidden = true;
+    }
+  }
+
   bindEvents() {
     document.getElementById("btn-start").addEventListener("click", () => {
+      this.closePanels();
       this.state.startLevel(this.state.selectedLevelId);
     });
+
+    document.getElementById("btn-open-levels").addEventListener("click", () => {
+      this.openPanel("levels");
+    });
+
+    document.getElementById("btn-close-levels").addEventListener("click", () => {
+      this.closePanels();
+    });
+
+    document.getElementById("btn-open-howto").addEventListener("click", () => {
+      this.openPanel("howto");
+    });
+
+    document.getElementById("btn-close-howto").addEventListener("click", () => {
+      this.closePanels();
+    });
+
+    document.getElementById("btn-open-settings").addEventListener("click", () => {
+      this.openPanel("settings");
+    });
+
+    document.getElementById("btn-close-settings").addEventListener("click", () => {
+      this.closePanels();
+    });
+
+    document.getElementById("btn-exit").addEventListener("click", () => {
+      // Browser tabs opened programmatically can close; otherwise show graceful exit notice.
+      try {
+        window.close();
+      } catch {
+        // Ignore security errors and show fallback notice below.
+      }
+      if (!window.closed) {
+        this.openPanel("exit");
+      }
+    });
+
+    document.getElementById("btn-close-exit").addEventListener("click", () => {
+      this.closePanels();
+    });
+
+    // Clicking modal backdrop closes it.
+    for (const el of Object.values(this.panels)) {
+      if (!el) continue;
+      el.addEventListener("click", (event) => {
+        if (event.target === el) this.closePanels();
+      });
+    }
+
+    // Escape closes open menu panel on the title screen.
+    window.addEventListener("keydown", (event) => {
+      if (event.code === "Escape" && this.state.screen === "title") {
+        this.closePanels();
+      }
+    });
+
+    if (this.btnSettingSound) {
+      this.btnSettingSound.addEventListener("click", () => {
+        this.state.toggleMute();
+        this.audio.setMuted(this.state.saved.muted);
+      });
+    }
+
+    if (this.btnSettingMotion) {
+      this.btnSettingMotion.addEventListener("click", () => {
+        this.reducedMotion = !this.reducedMotion;
+        localStorage.setItem(MOTION_STORAGE_KEY, this.reducedMotion ? "1" : "0");
+        if (this.menuBg) this.menuBg.setReducedMotion(this.reducedMotion);
+        this.renderSettings();
+      });
+    }
 
     document.getElementById("btn-pause").addEventListener("click", () => {
       if (this.state.screen === "playing") this.state.setScreen("paused");
@@ -55,6 +157,7 @@ export class UIController {
     });
 
     document.getElementById("btn-quit-pause").addEventListener("click", () => {
+      this.closePanels();
       this.state.setScreen("title");
     });
 
@@ -65,6 +168,7 @@ export class UIController {
     });
 
     document.getElementById("btn-title-complete").addEventListener("click", () => {
+      this.closePanels();
       this.state.setScreen("title");
     });
 
@@ -73,6 +177,7 @@ export class UIController {
     });
 
     document.getElementById("btn-title-gameover").addEventListener("click", () => {
+      this.closePanels();
       this.state.setScreen("title");
     });
 
@@ -89,15 +194,41 @@ export class UIController {
     for (const level of LEVELS) {
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "btn btn--small";
+      btn.className = "level-card";
       const unlocked = level.id <= this.state.saved.unlockedLevel;
-      if (level.id === this.state.selectedLevelId) btn.classList.add("btn--selected");
+      if (level.id === this.state.selectedLevelId) btn.classList.add("level-card--selected");
       btn.disabled = !unlocked;
-      btn.textContent = unlocked
-        ? `L${level.id}: ${level.name}`
-        : `L${level.id}: Locked`;
-      btn.addEventListener("click", () => this.state.selectLevel(level.id));
+
+      const num = document.createElement("span");
+      num.className = "level-card__num";
+      num.textContent = unlocked ? `Chamber ${level.id}` : `Chamber ${level.id} · Locked`;
+
+      const name = document.createElement("strong");
+      name.className = "level-card__name";
+      name.textContent = unlocked ? level.name : "Sealed Mechanism";
+
+      const meta = document.createElement("span");
+      meta.className = "level-card__meta";
+      meta.textContent = unlocked
+        ? `${level.targetChimes} chimes to align`
+        : "Complete the previous chamber";
+
+      btn.append(num, name, meta);
+      btn.addEventListener("click", () => {
+        this.state.selectLevel(level.id);
+        this.closePanels();
+        this.state.startLevel(level.id);
+      });
       this.levelSelect.appendChild(btn);
+    }
+  }
+
+  renderSettings() {
+    if (this.btnSettingSound) {
+      this.btnSettingSound.textContent = this.state.saved.muted ? "Off" : "On";
+    }
+    if (this.btnSettingMotion) {
+      this.btnSettingMotion.textContent = this.reducedMotion ? "On" : "Off";
     }
   }
 
@@ -110,7 +241,16 @@ export class UIController {
       el.classList.toggle("screen--active", active);
     }
 
+    if (this.menuBg && this.menuBgCanvas) {
+      const showBg = s.screen === "title";
+      this.menuBgCanvas.classList.toggle("menu-bg-canvas--visible", showBg);
+      if (showBg) this.menuBg.start();
+      else this.menuBg.stop();
+    }
+
     this.renderLevelSelect();
+    this.renderSettings();
+
     this.titleHighScore.textContent = String(s.saved.highScore);
     this.hudLevel.textContent = `${s.level.id}`;
     this.hudScore.textContent = String(s.score);

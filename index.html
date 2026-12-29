@@ -8,19 +8,120 @@
   <link rel="stylesheet" href="styles/screens.css" />
 </head>
 <body>
+  <canvas id="menu-bg-canvas" class="menu-bg-canvas" aria-hidden="true"></canvas>
+
   <main id="app" class="app-shell">
-    <!-- Title Screen -->
-    <section id="screen-title" class="screen screen--active" aria-label="Title screen">
-      <div class="card card--hero">
-        <p class="eyebrow">CLOCKWORK PRECISION</p>
-        <h1 class="title">G1440: Cuckoo Aperture</h1>
-        <p class="subtitle">Align the swinging pendulum with the aperture window and chime every mark.</p>
-        <div class="level-select" id="level-select"></div>
-        <div class="actions">
-          <button id="btn-start" class="btn btn--primary" type="button">Start Game</button>
-          <button id="btn-mute-title" class="btn btn--ghost" type="button">Sound: On</button>
+    <!-- Title / Main Menu Screen -->
+    <section id="screen-title" class="screen screen--title screen--active" aria-label="Main menu">
+      <div class="menu-stage">
+        <div class="aperture-emblem" aria-hidden="true">
+          <div class="aperture-emblem__ring aperture-emblem__ring--outer"></div>
+          <div class="aperture-emblem__ring aperture-emblem__ring--inner"></div>
+          <div class="aperture-emblem__core"></div>
         </div>
-        <p class="meta">High Score: <strong id="title-high-score">0</strong></p>
+
+        <p class="eyebrow intro-item" style="--delay: 0.1s">HOROLOGICAL PRECISION</p>
+        <h1 class="title title--grand intro-item" style="--delay: 0.25s">
+          <span class="title__prefix">G1440</span>
+          <span class="title__main">Cuckoo Aperture</span>
+        </h1>
+        <p class="subtitle intro-item" style="--delay: 0.4s">
+          Beneath the sleeping belfry, the great escapement awaits a steady hand.
+        </p>
+
+        <nav class="menu-nav intro-item" style="--delay: 0.55s" aria-label="Main menu navigation">
+          <button id="btn-start" class="btn btn--primary btn--menu" type="button">
+            <span>Play</span>
+          </button>
+          <button id="btn-open-levels" class="btn btn--menu" type="button">
+            <span>Level Selection</span>
+          </button>
+          <button id="btn-open-howto" class="btn btn--menu" type="button">
+            <span>How to Play</span>
+          </button>
+          <button id="btn-open-settings" class="btn btn--menu" type="button">
+            <span>Settings</span>
+          </button>
+          <button id="btn-exit" class="btn btn--ghost btn--menu" type="button">
+            <span>Exit</span>
+          </button>
+        </nav>
+
+        <div class="menu-footer intro-item" style="--delay: 0.72s">
+          <span class="meta">High Score: <strong id="title-high-score">0</strong></span>
+          <span class="meta-sep" aria-hidden="true">&middot;</span>
+          <button id="btn-mute-title" class="link-btn" type="button">Sound: On</button>
+        </div>
+      </div>
+
+      <!-- Level Selection Modal -->
+      <div id="panel-levels" class="menu-panel" role="dialog" aria-modal="true" aria-labelledby="levels-heading" hidden>
+        <div class="card card--panel">
+          <p class="eyebrow">MECHANISM ARCHIVE</p>
+          <h2 id="levels-heading" class="heading">Level Selection</h2>
+          <p class="subtitle">Choose an unlocked chamber to begin your chime sequence.</p>
+          <div class="level-grid" id="level-select"></div>
+          <div class="actions">
+            <button id="btn-close-levels" class="btn btn--ghost" type="button">Back</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- How to Play Modal -->
+      <div id="panel-howto" class="menu-panel" role="dialog" aria-modal="true" aria-labelledby="howto-heading" hidden>
+        <div class="card card--panel card--left">
+          <p class="eyebrow">CLOCKMAKER'S NOTES</p>
+          <h2 id="howto-heading" class="heading">How to Play</h2>
+          <ul class="howto-list">
+            <li><strong>Watch the Pendulum:</strong> Each swing carries the brass bob across the dial.</li>
+            <li><strong>Strike the Aperture:</strong> Press <strong>Space</strong>, <strong>Enter</strong>, or <strong>Click</strong> when the pendulum enters the golden window.</li>
+            <li><strong>Build Combos:</strong> Consecutive chimes increase your multiplier and score.</li>
+            <li><strong>Guard Integrity:</strong> Missing the window jams the escapement and costs 1 Integrity.</li>
+            <li><strong>Pause Anytime:</strong> Press <strong>P</strong> or <strong>Esc</strong> during gameplay.</li>
+          </ul>
+          <div class="actions">
+            <button id="btn-close-howto" class="btn btn--primary" type="button">Understood</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Settings Modal -->
+      <div id="panel-settings" class="menu-panel" role="dialog" aria-modal="true" aria-labelledby="settings-heading" hidden>
+        <div class="card card--panel">
+          <p class="eyebrow">WORKSHOP CONTROLS</p>
+          <h2 id="settings-heading" class="heading">Settings</h2>
+          <div class="settings-list">
+            <div class="setting-row">
+              <div>
+                <div class="setting-row__title">Clockwork Audio</div>
+                <div class="setting-row__desc">Chimes, ticks, and mechanical feedback.</div>
+              </div>
+              <button id="btn-setting-sound" class="btn btn--small" type="button">On</button>
+            </div>
+            <div class="setting-row">
+              <div>
+                <div class="setting-row__title">Reduced Motion</div>
+                <div class="setting-row__desc">Slows background gears and dust motes.</div>
+              </div>
+              <button id="btn-setting-motion" class="btn btn--small" type="button">Off</button>
+            </div>
+          </div>
+          <div class="actions">
+            <button id="btn-close-settings" class="btn btn--primary" type="button">Done</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Exit Notice Modal -->
+      <div id="panel-exit" class="menu-panel" role="dialog" aria-modal="true" aria-labelledby="exit-heading" hidden>
+        <div class="card card--panel">
+          <p class="eyebrow">WORKSHOP SEALED</p>
+          <h2 id="exit-heading" class="heading">Leaving G1440?</h2>
+          <p class="subtitle">Your browser prevented automatic window closure. You may safely close this tab to exit, or return to the clocktower.</p>
+          <div class="actions">
+            <button id="btn-close-exit" class="btn btn--primary" type="button">Return to Menu</button>
+          </div>
+        </div>
       </div>
     </section>
 
