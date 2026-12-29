@@ -132,7 +132,7 @@ export class GameEngine {
       this.state.feedbackTimer = Math.max(0, this.state.feedbackTimer - dt);
     }
     this.attic.update(dt, this.getPendulumAngle());
-    this.player.update(dt, this.state.screen === "playing");
+    this.player.update(dt, this.state.screen === "playing", Boolean(this.state.level.movingPlatforms));
     this.aperture.update(dt, this.getPendulumAngle(), this.state.level, this.state.screen === "playing" ? this.focusInput : 0);
   }
 

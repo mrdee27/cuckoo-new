@@ -33,8 +33,8 @@ export class PlayerCharacter {
 
     // Platform collision boxes (low attic workbench/crates on edges)
     this.platforms = [
-      { x: 42, y: this.floorY - 46, w: 120, h: 12 },
-      { x: worldWidth - 162, y: this.floorY - 46, w: 120, h: 12 },
+      { x: 42, baseX: 42, y: this.floorY - 46, w: 120, h: 12, phase: 0 },
+      { x: worldWidth - 162, baseX: worldWidth - 162, y: this.floorY - 46, w: 120, h: 12, phase: Math.PI },
     ];
 
     // State & animation
@@ -107,8 +107,29 @@ export class PlayerCharacter {
     }
   }
 
-  update(dt, active = true) {
+  update(dt, active = true, movingPlatforms = false) {
     this.animTime += dt;
+
+    // Move side platforms smoothly along brass rails when enabled (Level 2+)
+    for (const plat of this.platforms) {
+      if (movingPlatforms) {
+        const offset = Math.sin(this.animTime * 1.1 + plat.phase) * 70;
+        const nextX = clamp(plat.baseX + offset, 36, this.worldWidth - plat.w - 36);
+        const dx = nextX - plat.x;
+        plat.x = nextX;
+        // Carry player horizontally when standing on a moving platform
+        if (
+          this.grounded &&
+          Math.abs(this.y - plat.y) < 3 &&
+          this.x + this.width / 2 > plat.x &&
+          this.x - this.width / 2 < plat.x + plat.w
+        ) {
+          this.x = clamp(this.x + dx, this.leftWall + this.width / 2, this.rightWall - this.width / 2);
+        }
+      } else {
+        plat.x = plat.baseX;
+      }
+    }
 
     // Update dust particles always
     for (let i = this.dust.length - 1; i >= 0; i -= 1) {

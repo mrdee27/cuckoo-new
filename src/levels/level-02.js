@@ -1,7 +1,7 @@
 export const LEVEL_02 = {
   id: 2,
   name: "Midnight Escapement",
-  description: "Faster copper escapement beneath subtle moonlit blue highlights.",
+  description: "Moving brass platforms, unsynchronized cuckoo weights, and a faster copper escapement beneath moonlit highlights.",
   targetChimes: 12,
   integrity: 3,
   swingSpeed: 2.35,
@@ -9,6 +9,8 @@ export const LEVEL_02 = {
   apertureCenter: 0.06,
   apertureHalfWidth: 0.16,
   perfectHalfWidth: 0.06,
+  unsynchronizedWeights: true,
+  movingPlatforms: true,
   accentColor: "#b86b43",
   highlightColor: "#6fa3bf",
   backdropTop: "#1f1918",
