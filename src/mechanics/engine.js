@@ -90,12 +90,15 @@ export class GameEngine {
 
     const { hit } = this.aperture.evaluateCapture(angle, this.state.level);
     this.pressure.applyCaptureResult(hit);
+    this.audio.playShutter();
     const result = this.state.recordHit(hit);
 
     if (result === "complete") {
       this.audio.playComplete();
+      this.audio.playCuckoo();
     } else if (result === "perfect") {
       this.audio.playPerfect();
+      this.audio.playCuckoo();
     } else if (result === "good") {
       this.audio.playGood();
     } else {

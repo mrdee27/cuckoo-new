@@ -1,7 +1,12 @@
 export class AudioManager {
   constructor(muted = false) {
     this.muted = muted;
+    this.volume = 0.8;
     this.ctx = null;
+  }
+
+  setVolume(value) {
+    this.volume = Math.max(0, Math.min(1, Number(value)));
   }
 
   ensureContext() {
@@ -28,7 +33,7 @@ export class AudioManager {
     const gain = this.ctx.createGain();
     osc.type = type;
     osc.frequency.setValueAtTime(freq, now);
-    gain.gain.setValueAtTime(gainLevel, now);
+    gain.gain.setValueAtTime(gainLevel * this.volume, now);
     gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
 
     osc.connect(gain);
@@ -62,5 +67,19 @@ export class AudioManager {
 
   playNodeCue(isPrimary = true) {
     this.playTone(isPrimary ? 740 : 587.33, 0.09, "sine", 0.045);
+  }
+
+  playShutter() {
+    this.playTone(1100, 0.04, "triangle", 0.09);
+    setTimeout(() => this.playTone(280, 0.05, "square", 0.05), 25);
+  }
+
+  playCuckoo() {
+    this.playTone(659.25, 0.14, "sine", 0.13); // E5 ("cuck-")
+    setTimeout(() => this.playTone(523.25, 0.22, "sine", 0.13), 160); // C5 ("-oo")
+  }
+
+  playWarning() {
+    this.playTone(320, 0.12, "sawtooth", 0.06);
   }
 }
