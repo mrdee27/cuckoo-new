@@ -39,6 +39,10 @@ export class UIController {
     this.completeHeading = document.getElementById("complete-heading");
     this.completeScore = document.getElementById("complete-score");
     this.completeHighScore = document.getElementById("complete-high-score");
+    this.completeAccuracy = document.getElementById("complete-accuracy");
+    this.completeLight = document.getElementById("complete-light");
+    this.completeSync = document.getElementById("complete-sync");
+    this.completeResult = document.getElementById("complete-result");
     this.gameoverScore = document.getElementById("gameover-score");
     this.gameoverHighScore = document.getElementById("gameover-high-score");
     this.btnNextLevel = document.getElementById("btn-next-level");
@@ -261,6 +265,26 @@ export class UIController {
     this.completeHeading.textContent = `Level ${s.level.id}: ${s.level.name} Cleared`;
     this.completeScore.textContent = String(s.score);
     this.completeHighScore.textContent = String(s.saved.highScore);
+
+    // Populate rich completion summary metrics
+    const maxIntegrity = s.level.integrity || 3;
+    const misses = Math.max(0, maxIntegrity - s.integrity);
+    const totalAttempts = Math.max(1, s.chimes + misses);
+    const accuracyPct = Math.round((s.chimes / totalAttempts) * 100);
+    const lightPct = this.engine && this.engine.aperture
+      ? Math.round(this.engine.aperture.lightLevel * 100)
+      : 100;
+    const syncGrade = accuracyPct >= 95 ? "S" : accuracyPct >= 80 ? "A" : accuracyPct >= 65 ? "B" : "C";
+    const resultLabel = syncGrade === "S"
+      ? "Master Horologist"
+      : syncGrade === "A"
+      ? "Skilled Apprentice"
+      : "Clockwork Novice";
+
+    if (this.completeAccuracy) this.completeAccuracy.textContent = `${accuracyPct}%`;
+    if (this.completeLight) this.completeLight.textContent = `${lightPct}%`;
+    if (this.completeSync) this.completeSync.textContent = syncGrade;
+    if (this.completeResult) this.completeResult.textContent = resultLabel;
     const hasNext = Boolean(getNextLevel(s.level.id));
     this.btnNextLevel.textContent = hasNext ? "Next Level" : "Back to Title";
 

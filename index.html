@@ -173,10 +173,40 @@
 
     <!-- Level Complete Overlay -->
     <section id="screen-level-complete" class="screen screen--overlay" aria-label="Level Complete">
-      <div class="card">
+      <div class="card card--panel">
         <p class="eyebrow">CHIME SEQUENCE COMPLETE</p>
         <h2 id="complete-heading" class="heading">Level Cleared</h2>
         <p class="meta">Score: <strong id="complete-score">0</strong> · High Score: <strong id="complete-high-score">0</strong></p>
+        <div class="settings-list" style="margin-top: 1.25rem; margin-bottom: 1rem;">
+          <div class="setting-row">
+            <div>
+              <div class="setting-row__title">Capture Accuracy</div>
+              <div class="setting-row__desc">Clean silhouette captures vs. attempts</div>
+            </div>
+            <strong id="complete-accuracy" class="hud__value">100%</strong>
+          </div>
+          <div class="setting-row">
+            <div>
+              <div class="setting-row__title">Remaining Light</div>
+              <div class="setting-row__desc">Available lamplight left in the aperture</div>
+            </div>
+            <strong id="complete-light" class="hud__value">100%</strong>
+          </div>
+          <div class="setting-row">
+            <div>
+              <div class="setting-row__title">Synchronization</div>
+              <div class="setting-row__desc">Pendulum-chime rhythm performance</div>
+            </div>
+            <strong id="complete-sync" class="hud__value">A+</strong>
+          </div>
+          <div class="setting-row">
+            <div>
+              <div class="setting-row__title">Overall Result</div>
+              <div class="setting-row__desc">Workshop achievement rating</div>
+            </div>
+            <strong id="complete-result" class="hud__value">Master</strong>
+          </div>
+        </div>
         <div class="actions">
           <button id="btn-next-level" class="btn btn--primary" type="button">Next Level</button>
           <button id="btn-title-complete" class="btn btn--ghost" type="button">Title</button>
