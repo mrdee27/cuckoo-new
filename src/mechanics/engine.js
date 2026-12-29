@@ -1,4 +1,5 @@
 import { clamp } from "../utils/helpers.js";
+import { AtticEnvironment } from "./attic-env.js";
 
 export class GameEngine {
   constructor(canvas, state, audio) {
@@ -12,6 +13,15 @@ export class GameEngine {
     this.phase = 0;
     this.gearAngle = 0;
     this.pulse = 0;
+    this.attic = new AtticEnvironment(canvas.width, canvas.height);
+
+    canvas.addEventListener("pointermove", (event) => {
+      const rect = canvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const nx = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+      const ny = ((event.clientY - rect.top) / rect.height) * 2 - 1;
+      this.attic.setPointer(nx, ny);
+    });
   }
 
   start() {
@@ -75,6 +85,7 @@ export class GameEngine {
     if (this.state.feedbackTimer > 0) {
       this.state.feedbackTimer = Math.max(0, this.state.feedbackTimer - dt);
     }
+    this.attic.update(dt, this.getPendulumAngle());
   }
 
   drawGear(x, y, outerR, teeth, angle, color) {
@@ -126,6 +137,9 @@ export class GameEngine {
     lamp.addColorStop(1, "rgba(0, 0, 0, 0)");
     ctx.fillStyle = lamp;
     ctx.fillRect(0, 0, w, h);
+
+    // Detailed layered clockmaker attic background (wood wall, windows, shelves, hanging props)
+    this.attic.renderBack(ctx, w, h);
 
     // Subtle background mechanical gears
     const gearColor = level.gearColor || "rgba(184, 107, 67, 0.14)";
@@ -248,5 +262,8 @@ export class GameEngine {
     }
 
     ctx.restore();
+
+    // Foreground dust particles & atmospheric vignette
+    this.attic.renderFront(ctx, w, h);
   }
 }
