@@ -34,6 +34,9 @@ export class UIController {
     this.hudLevel = document.getElementById("hud-level");
     this.hudScore = document.getElementById("hud-score");
     this.hudChimes = document.getElementById("hud-chimes");
+    this.hudLight = document.getElementById("hud-light");
+    this.hudFocus = document.getElementById("hud-focus");
+    this.hudPressure = document.getElementById("hud-pressure");
     this.hudCombo = document.getElementById("hud-combo");
     this.hudIntegrity = document.getElementById("hud-integrity");
     this.completeHeading = document.getElementById("complete-heading");
@@ -261,6 +264,24 @@ export class UIController {
     this.hudChimes.textContent = `${s.chimes}/${s.level.targetChimes}`;
     this.hudCombo.textContent = `${s.getMultiplier().toFixed(1)}x`;
     this.hudIntegrity.textContent = String(s.integrity);
+
+    if (this.hudLight && this.engine && this.engine.aperture) {
+      const lp = Math.round(this.engine.aperture.lightLevel * 100);
+      this.hudLight.textContent = `${lp}%`;
+      this.hudLight.classList.toggle("hud__value--crit", lp < 25);
+      this.hudLight.classList.toggle("hud__value--warn", lp >= 25 && lp < 50);
+    }
+    if (this.hudFocus && this.engine && this.engine.aperture) {
+      const fp = this.engine.aperture.focusPrecision;
+      this.hudFocus.textContent = fp >= 0.75 ? "SHARP" : fp >= 0.45 ? "SOFT" : "BLUR";
+    }
+    if (this.hudPressure && this.engine && this.engine.pressure) {
+      const pState = this.engine.pressure.getState();
+      const psi = Math.round(this.engine.pressure.displayPressure);
+      this.hudPressure.textContent = `${psi} PSI`;
+      this.hudPressure.classList.toggle("hud__value--crit", pState === "CRITICAL");
+      this.hudPressure.classList.toggle("hud__value--warn", pState === "WARNING");
+    }
 
     this.completeHeading.textContent = `Level ${s.level.id}: ${s.level.name} Cleared`;
     this.completeScore.textContent = String(s.score);

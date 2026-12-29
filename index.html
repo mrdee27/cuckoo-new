@@ -127,18 +127,30 @@
 
     <!-- Gameplay Screen -->
     <section id="screen-playing" class="screen" aria-label="Gameplay screen">
-      <header class="hud">
+      <header class="hud hud--clockwork">
         <div class="hud__group">
           <span class="hud__label">Level</span>
           <strong id="hud-level" class="hud__value">1</strong>
         </div>
         <div class="hud__group">
-          <span class="hud__label">Score</span>
-          <strong id="hud-score" class="hud__value">0</strong>
+          <span class="hud__label">Captures</span>
+          <strong id="hud-chimes" class="hud__value">0/8</strong>
         </div>
         <div class="hud__group">
-          <span class="hud__label">Chimes</span>
-          <strong id="hud-chimes" class="hud__value">0/8</strong>
+          <span class="hud__label">Light</span>
+          <strong id="hud-light" class="hud__value">100%</strong>
+        </div>
+        <div class="hud__group">
+          <span class="hud__label">Focus</span>
+          <strong id="hud-focus" class="hud__value">SOFT</strong>
+        </div>
+        <div class="hud__group">
+          <span class="hud__label">Pressure</span>
+          <strong id="hud-pressure" class="hud__value">18 PSI</strong>
+        </div>
+        <div class="hud__group">
+          <span class="hud__label">Score</span>
+          <strong id="hud-score" class="hud__value">0</strong>
         </div>
         <div class="hud__group">
           <span class="hud__label">Combo</span>
@@ -146,7 +158,7 @@
         </div>
         <div class="hud__group">
           <span class="hud__label">Integrity</span>
-          <strong id="hud-integrity" class="hud__value">3</strong>
+          <strong id="hud-integrity" class="hud__value">4</strong>
         </div>
         <div class="hud__actions">
           <button id="btn-mute-hud" class="btn btn--small btn--ghost" type="button">Sound: On</button>
