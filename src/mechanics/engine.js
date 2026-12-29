@@ -13,8 +13,12 @@ export class GameEngine {
     this.rafId = null;
     this.lastTime = 0;
     this.phase = 0;
+    this.prevAngle = 0;
     this.gearAngle = 0;
     this.pulse = 0;
+    this.captureCooldown = 0;
+    this.inNodeWindow = false;
+    this.tickParity = false;
     this.attic = new AtticEnvironment(canvas.width, canvas.height);
     this.player = new PlayerCharacter(canvas.width, canvas.height);
     this.aperture = new ApertureSystem(canvas.width / 2, 92, 335);
@@ -66,11 +70,17 @@ export class GameEngine {
   }
 
   getPendulumAngle() {
-    return Math.sin(this.phase) * this.state.level.swingAmplitude;
+    // Realistic gravity-weighted harmonic shaping (slightly slower near turning points)
+    const amp = this.state.level.swingAmplitude;
+    const raw = Math.sin(this.phase);
+    return Math.sign(raw) * Math.pow(Math.abs(raw), 0.92) * amp;
   }
 
   triggerAperture() {
     if (this.state.screen !== "playing") return;
+    // Brief anti-spam cooldown to reward observation and rhythmic timing
+    if (this.captureCooldown > 0) return;
+    this.captureCooldown = 0.22;
 
     const angle = this.getPendulumAngle();
     this.pulse = 1;
@@ -92,11 +102,31 @@ export class GameEngine {
 
   update(dt) {
     if (this.state.screen === "playing") {
+      this.prevAngle = this.getPendulumAngle();
       this.phase += dt * this.state.level.swingSpeed;
+      const angle = this.getPendulumAngle();
+
+      // Mechanical escapement tick/tock on center crossing
+      if ((this.prevAngle < 0 && angle >= 0) || (this.prevAngle > 0 && angle <= 0)) {
+        this.tickParity = !this.tickParity;
+        this.audio.playTick(this.tickParity);
+      }
+
+      // Soft chime cue when entering either aperture node window
+      const nodes = this.aperture.getNodes(this.state.level);
+      const nearNode = nodes.find((n) => Math.abs(angle - n.angle) <= this.state.level.apertureHalfWidth);
+      if (nearNode && !this.inNodeWindow) {
+        this.inNodeWindow = true;
+        this.audio.playNodeCue(nearNode.isPrimary);
+      } else if (!nearNode) {
+        this.inNodeWindow = false;
+      }
+
       this.gearAngle += dt * 0.25 * (this.state.level.swingSpeed / 1.75);
     } else {
       this.gearAngle += dt * 0.05;
     }
+    this.captureCooldown = Math.max(0, this.captureCooldown - dt);
     this.pulse = Math.max(0, this.pulse - dt * 3.5);
     if (this.state.feedbackTimer > 0) {
       this.state.feedbackTimer = Math.max(0, this.state.feedbackTimer - dt);

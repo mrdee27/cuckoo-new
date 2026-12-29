@@ -55,4 +55,12 @@ export class AudioManager {
     setTimeout(() => this.playTone(659.25, 0.18, "triangle", 0.14), 100);
     setTimeout(() => this.playTone(783.99, 0.3, "triangle", 0.16), 200);
   }
+
+  playTick(accent = false) {
+    this.playTone(accent ? 520 : 390, 0.032, "square", accent ? 0.038 : 0.024);
+  }
+
+  playNodeCue(isPrimary = true) {
+    this.playTone(isPrimary ? 740 : 587.33, 0.09, "sine", 0.045);
+  }
 }
